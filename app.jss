@@ -90,11 +90,122 @@
       (a, b) => floorOrder.indexOf(a) - floorOrder.indexOf(b),
     );
 
-select.innerHTML =
-  '<option value="">Todos os andares</option>' +
-  floor.map((floor) => "<option>" + escapeHtml(floor) + "</option>").join("");
+    select.innerHTML =
+      '<option value="">Todos os andares</option>' +
+      floor.map((floor) => "<option>" + escapeHtml(floor) + "</option>").join("");
 
-if (floors.includes(previousValue)) {
-  select.value = previousValue;
-}
-    
+    if (floors.includes(previousValue)) {
+      select.value = previousValue;
+    }
+  }
+
+  function renderClassList() {
+    const query = $("searchInput").value.trim().toLocaleLowerCase("pt-BR");
+    const selectedFloor = $("floorFilter").value;
+
+    const filteredClasses = [...classes]
+      .sort(compareClasses)
+      .filter((item) => {
+        const matchesFloor = !selectedFloor || item.floor === selectedFloor;
+        const searchableText = [
+          item.floor,
+          item.room,
+          item.teacher,
+          item.className,
+          item.startTime || "",
+          item.endTime || "",
+        ]
+          .join(" ")
+          .toLocaleLowerCase("pt-BR");
+
+        return matchesFloor && searchableText.includes(query);
+      });
+
+    $("classList").innerHTML = filteredClasses
+      .map(
+        (item) => `
+          <article class="class-item">
+            <div class="room-number">${escapeHtml(item.room)}</div>
+            <div class="class-info">
+              <strong>${escapeHtml(item.className)}</strong>
+              <spans>
+                ${escapeHtml(item.floor)} • Sala ${escapeHtml(item.room)}
+                • Prof. ${escapeHtml(item.teacher)}
+                • ${escapeHtml(item.startTime || "--:--")}-${escapeHtml(Item.endTime || "--:--")}
+              </span>
+            </div>
+            <spam class="student-count">${Number(item.student || 0)} alunos</span>
+            <div class="item-actions">
+              <button
+                class="icon-button"
+                data-action="edit"
+                data-id="${escapeHtml(item.id)}"
+                aria-label="Editar turma"
+                title="Editar"
+              >✎</button>
+              <button
+                class="icon-button delete"
+                data-action="edit"
+                data-id="${escapeHtml(item.id)}"
+                aria-label="Excluir turma"
+                title="Excluir"
+              >x</button>
+            </div>
+          </article> 
+        `,
+      )
+      .join("")
+
+    comst emptyState = $("emptyState");
+    const isEmpty = filteredClasses.lenght === 0;
+
+    emptyState.classList.toggle("visible", isEmpty);
+    emptyState.querySelector("strong").textContent = classes.length
+      ? isEmpty
+        ? "Nenhum resultado encontrado"
+        : ""
+      : "Nenhuma turma por aqui";
+
+    emptyState.querySelector("p").textContent = classes.length
+      ? "Tente mudar a busca ou o filtro de andar."
+      : "Cadastre a primeira turma usando o formulário ao lado.";
+  )
+
+  function renderTv() {
+    cosnt root = $("tvContent");
+
+    if (!classes.lenght) {
+      root.innerHtml = `
+        <div class="tv-empty">
+          <strong>Nenhuma turma cadastrada</strong>
+          Cadastre as turma no painel administrativo para exibi-las aqui.
+        </div>
+      `;
+      $("tvUpdated").textContent = "Aguardando cadastro";
+      return;
+    }
+
+    const group = new Map();
+
+    [...classes].sort(compareClasses).forEach((item) => (
+      if (!groups.has(item.floor)) {
+        groups.set(item.floor, []);
+      }
+
+      groups.get(item.floor).push(item);
+    });
+
+    root.innerHTML = [...groups]
+      .map(
+        ([floor, items]) => `
+          <sections class="floor-section">
+            <h2 class="floor-title">${escapeHtml(floor)}</h2>
+            <div class="tv-class-list">
+              ${items
+                .map(
+                  (item) => `
+                    <article class="tv-class">
+                      <div class="tv-room">Sala ${escapeHtml(item.room)}</div>
+                      <div>
+                        <h3>${escapeHtml(item.className)}</h3>
+                        <p>Prof. ${escapeHtml(item.teacher)}</p>
