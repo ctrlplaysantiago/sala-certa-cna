@@ -97,7 +97,7 @@
     if (floors.includes(previousValue)) {
       select.value = previousValue;
     }
-  } 
+  }
 
   function renderClassList() {
     const query = $("searchInput").value.trim().toLocaleLowerCase("pt-BR");
